@@ -1,0 +1,10 @@
+name = "stepover-ai"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "STEPOVER_KV"
+id = "6b13abd3564148a2bde894e6039719c0"

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepOver v2.0 - Enhanced Decision Intelligence</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>StepOver / PickUp</h1>
+            </div>
+            <div class="header-right">
+                <div class="global-stats">
+                    <span class="stat-item">🤖 Today: <span id="aiRequestsToday">0</span>/1000</span>
+                    <span class="stat-item">📊 Month: <span id="monthlyRequests">0</span>/10k</span>
+                </div>
+                <button id="aboutToggle" class="about-toggle">What is StepOver? ℹ️</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="aboutContent" class="about-content hidden">
+                    <h3>Transform Your Decision-Making Process</h3>
+                    <p>StepOver v2.0 helps you distinguish between decisions that deserve your attention (💎 Pick Up) and mental loops that waste your energy (🚶 Step Over).</p>
+
+                    <div class="about-features">
+                        <div class="feature">
+                            <strong>🧠 Entropy Analysis</strong>
+                            <p>Five pre-processing questions assess the reversibility and impact of your decision</p>
+                        </div>
+                        <div class="feature">
+                            <strong>🎭 Dual Perspectives</strong>
+                            <p>Choose between philosophical wisdom or archetypal insights for deeper understanding</p>
+                        </div>
+                        <div class="feature">
+                            <strong>⚡ AI-Powered</strong>
+                            <p>LLama 3 analyzes your context through information theory and timeless wisdom</p>
+                        </div>
+                    </div>
+
+                    <div class="how-it-works">
+                        <h4>How it works:</h4>
+                        <ol>
+                            <li>Answer 5 quick entropy questions about your decision</li>
+                            <li>Describe your situation in the text area</li>
+                            <li>Receive philosophical perspectives on your decision</li>
+                            <li>Get a clear verdict: Step Over the shit or Pick Up the diamond</li>
+                            <li>Receive 5 unique perspectives to deepen your understanding</li>
+                        </ol>
+                    </div>
+            </div>
+
+            <div class="main-content">
+                <div class="left-column">
+                    <div class="trending-section">
+                        <h3>🔥 What people are deciding about:</h3>
+                        <div id="trendingTopics" class="trending-topics">
+                            <span class="trending-tag">Career changes</span>
+                            <span class="trending-tag">Relationship decisions</span>
+                            <span class="trending-tag">Financial choices</span>
+                            <span class="trending-tag">Health concerns</span>
+                            <span class="trending-tag">Life transitions</span>
+                        </div>
+                    </div>
+
+                    <div class="input-panel">
+                    <div class="input-section">
+                        <div class="input-header">
+                            <h3>Your Decision</h3>
+                            <div class="token-counter" id="tokenCounter">
+                                <span class="token-count">0</span> / <span class="token-limit">500</span> tokens
+                                <div class="token-bar">
+                                    <div class="token-fill" id="tokenFill"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <textarea id="inputText" placeholder="Describe your situation, idea, or dilemma..."></textarea>
+
+                        <div class="model-selector">
+                            <label>AI Model:</label>
+                            <select id="modelSelect">
+                                <option value="@cf/meta/llama-3-8b-instruct" selected>Llama 3 8B (Fast, Default)</option>
+                                <option value="@cf/meta/llama-3.1-8b-instruct">Llama 3.1 8B (Updated)</option>
+                                <option value="@cf/mistral/mistral-7b-instruct-v0.1">Mistral 7B (Quick)</option>
+                                <option value="@cf/google/gemma-7b-it">Gemma 7B (Google)</option>
+                                <option value="@cf/qwen/qwen1.5-7b-chat-awq">Qwen 1.5 7B (Reasoning)</option>
+                                <option value="@cf/microsoft/phi-2">Phi-2 (Ultra Fast)</option>
+                            </select>
+                        </div>
+
+                        <div class="entropy-questions" id="entropyQuestions">
+                            <h4>Context Questions</h4>
+                            <div class="question-group">
+                                <label>Can I undo this?</label>
+                                <div class="options" data-question="reversibility">
+                                    <button class="option-btn" data-value="0">Easily</button>
+                                    <button class="option-btn" data-value="1">With effort</button>
+                                    <button class="option-btn" data-value="2">Very hard</button>
+                                    <button class="option-btn" data-value="3">Impossible</button>
+                                </div>
+                            </div>
+
+                            <div class="question-group">
+                                <label>What do I actually know?</label>
+                                <div class="options" data-question="knowledge">
+                                    <button class="option-btn" data-value="0">Nothing</button>
+                                    <button class="option-btn" data-value="1">A little</button>
+                                    <button class="option-btn" data-value="2">Most things</button>
+                                    <button class="option-btn" data-value="3">Everything</button>
+                                </div>
+                            </div>
+
+                            <div class="question-group">
+                                <label>What if I wait?</label>
+                                <div class="options" data-question="timing">
+                                    <button class="option-btn" data-value="0">Gets worse</button>
+                                    <button class="option-btn" data-value="1">Stays same</button>
+                                    <button class="option-btn" data-value="2">Gets better</button>
+                                    <button class="option-btn" data-value="3">Opportunity gone</button>
+                                </div>
+                            </div>
+
+                            <div class="question-group">
+                                <label>Who's affected?</label>
+                                <div class="options" data-question="scope">
+                                    <button class="option-btn" data-value="0">Just me</button>
+                                    <button class="option-btn" data-value="1">Few people</button>
+                                    <button class="option-btn" data-value="2">Many people</button>
+                                    <button class="option-btn" data-value="3">Everyone</button>
+                                </div>
+                            </div>
+
+                            <div class="question-group">
+                                <label>Is this my pattern?</label>
+                                <div class="options" data-question="pattern">
+                                    <button class="option-btn" data-value="0">Never done this</button>
+                                    <button class="option-btn" data-value="1">Done once</button>
+                                    <button class="option-btn" data-value="2">Done sometimes</button>
+                                    <button class="option-btn" data-value="3">Always do this</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="analyzeBtn" class="analyze-btn">Analyze with Enhanced Intelligence</button>
+                    </div>
+                </div>
+                </div>
+
+                <div class="right-column">
+                    <div class="result-panel">
+                        <div id="loadingQuotes" class="loading-quotes hidden">
+                            <div class="quote-container">
+                                <p class="quote-text" id="quoteText">"The unexamined life is not worth living." - Socrates</p>
+                            </div>
+                            <div class="loading-spinner">
+                                <div class="spinner"></div>
+                                <p>Analyzing your decision...</p>
+                            </div>
+                        </div>
+
+                        <div id="result" class="result-section hidden">
+
+                        <div class="result-header">
+                            <h3>Analysis Result</h3>
+                            <button id="newAnalysis" class="new-analysis-btn">New Analysis</button>
+                        </div>
+
+                        <div class="verdict">
+                            <span id="verdictIcon"></span>
+                            <span id="verdictText"></span>
+                        </div>
+                        <p id="reason"></p>
+
+                        <div class="perspectives" id="perspectives">
+                            <h3>Five Perspectives:</h3>
+                            <div class="perspective-item">
+                                <span class="perspective-icon">☸️</span>
+                                <strong>Buddha:</strong>
+                                <span id="buddhaPerspective"></span>
+                            </div>
+                            <div class="perspective-item">
+                                <span class="perspective-icon">✝️</span>
+                                <strong>Jesus:</strong>
+                                <span id="jesusPerspective"></span>
+                            </div>
+                            <div class="perspective-item">
+                                <span class="perspective-icon">☪️</span>
+                                <strong>Mohammed:</strong>
+                                <span id="mohammedPerspective"></span>
+                            </div>
+                            <div class="perspective-item">
+                                <span class="perspective-icon">🏛️</span>
+                                <strong>Plato/Socrates:</strong>
+                                <span id="platoPerspective"></span>
+                            </div>
+                            <div class="perspective-item">
+                                <span class="perspective-icon">⚡</span>
+                                <strong>Nietzsche:</strong>
+                                <span id="nietzschePerspective"></span>
+                            </div>
+                        </div>
+
+                        <div class="action-section">
+                            <h4>Next Step:</h4>
+                            <p id="action"></p>
+                        </div>
+
+                        <div class="query-recap">
+                            <h4>Your Query:</h4>
+                            <p id="queryText"></p>
+                            <div class="entropy-recap" id="entropyRecap"></div>
+                        </div>
+                    </div>
+
+                    <div class="placeholder" id="placeholderPanel">
+                        <div class="placeholder-content">
+
+                            <span class="placeholder-icon">🤔</span>
+                            <h3>Ready to Analyze</h3>
+                            <p>Complete the entropy questions and describe your decision to get started</p>
+                            <div class="placeholder-tips">
+                                <p><strong>Tips for best results:</strong></p>
+                                <ul>
+                                    <li>Be specific about your situation</li>
+                                    <li>Include relevant context and constraints</li>
+                                    <li>Mention any deadlines or time pressures</li>
+                                    <li>Describe what's at stake</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Cloudflare Workers AI • Real-time usage tracking with KV • <a href="https://github.com/yourusername/stepover-v2" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
