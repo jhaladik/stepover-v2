@@ -40,7 +40,7 @@ A philosophical decision-making app that helps you distinguish between decisions
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/stepover-v2.git
+git clone https://github.com/jhaladik/stepover-v2.git
 cd stepover-v2
 ```
 
@@ -189,8 +189,8 @@ MIT License - see [LICENSE](LICENSE) file for details
 
 ## 📮 Contact
 
-- GitHub: [@yourusername](https://github.com/yourusername)
-- Project Link: [https://github.com/yourusername/stepover-v2](https://github.com/yourusername/stepover-v2)
+- GitHub: [@jhaladik](https://github.com/jhaladik)
+- Project Link: [https://github.com/jhaladik/stepover-v2](https://github.com/jhaladik/stepover-v2)
 
 ---
 
