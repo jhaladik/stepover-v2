@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --stepover-dark: #1a1a1a;
+    --stepover-darker: #0d0d0d;
+    --stepover-accent: #4CAF50;
+    --stepover-danger: #FF6B6B;
+    --stepover-warning: #FFA726;
+    --stepover-info: #2196F3;
+  }
+
+  body {
+    @apply bg-stepover-darker text-white;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .dimension-card {
+    @apply bg-stepover-dark border border-gray-800 rounded-xl p-6 transition-all hover:border-stepover-accent;
+  }
+
+  .option-button {
+    @apply px-4 py-3 bg-stepover-dark border border-gray-700 rounded-lg transition-all hover:bg-gray-800 hover:border-stepover-accent;
+  }
+
+  .option-button-selected {
+    @apply bg-stepover-accent border-stepover-accent text-black font-semibold;
+  }
+
+  .verdict-stepover {
+    @apply text-stepover-danger;
+  }
+
+  .verdict-pickup {
+    @apply text-stepover-accent;
+  }
+}
+
+@layer utilities {
+  .animate-quantum {
+    animation: quantum-collapse 2s ease-in-out;
+  }
+
+  @keyframes quantum-collapse {
+    0% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.1) rotate(180deg);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(1) rotate(360deg);
+      opacity: 1;
+    }
+  }
+}
