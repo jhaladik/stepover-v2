@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { EntropyVector, Verdict, Pattern } from '@/lib/physics/DecisionPhysics';
+import { SessionManager } from '@/lib/session/sessionManager';
 
 // Initialize OpenAI client
 const openai = new OpenAI({
@@ -17,7 +18,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { query, vector, verdict, pattern } = await request.json();
+    let { query, vector, verdict, pattern, probeAnswers } = await request.json();
+
+    // Try to get session data for more complete context
+    const sessionId = SessionManager.getSessionId(request);
+    const session = SessionManager.getLocalSession(sessionId);
+
+    if (session) {
+      // Use session data if available (more complete)
+      console.log('Using session data for analysis');
+      query = query || session.query;
+      vector = session.adjustedVector || vector;
+
+      // Build probe answers from session dimensions
+      if (!probeAnswers && session.dimensions) {
+        probeAnswers = {};
+        Object.keys(session.dimensions).forEach(key => {
+          probeAnswers[key] = session.dimensions[key].probe;
+        });
+      }
+    }
 
     // Validate input
     if (!query || !vector || !verdict || !pattern) {
@@ -27,15 +47,60 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Build the prompt for GPT-4o-mini
+    // Call debias API if probe answers available
+    let debiasData = null;
+    if (probeAnswers) {
+      try {
+        const debiasResponse = await fetch(`${request.nextUrl.origin}/api/debias`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, probeAnswers })
+        });
+
+        if (debiasResponse.ok) {
+          debiasData = await debiasResponse.json();
+        }
+      } catch (error) {
+        console.error('Debias API error:', error);
+      }
+    }
+
+    // Build enhanced prompt with debiasing data
     const systemPrompt = `You are a philosophical advisor analyzing decisions through multiple lenses.
 
-IMMUTABLE VERDICT: ${verdict}
+IMMUTABLE VERDICT FROM ENTROPY: ${verdict}
 DETECTED PATTERN: ${pattern}
-ENTROPY COORDINATES: [${vector.join(', ')}]
+VALIDATED ENTROPY COORDINATES: [${vector.join(', ')}]
+${debiasData ? `
+CLEAN FACTS (all emotional language removed):
+${JSON.stringify(debiasData.cleanFacts || {})}
 
-The entropy vector has already determined this is ${verdict === 'stepOver' ? 'STEP OVER' : 'PICK UP'}.
-Your role is to EXPLAIN (not decide) why these coordinates lead to ${verdict}.
+FRAME INDEPENDENCE PROOF - Same facts, different framings:
+• Loss frame: "${debiasData.frames?.loss || 'N/A'}"
+• Gain frame: "${debiasData.frames?.gain || 'N/A'}"
+• Neutral frame: "${debiasData.frames?.neutral || 'N/A'}
+
+NARRATIVE INDEPENDENCE PROOF - Same facts, different stories:
+• Hero narrative: "${debiasData.narratives?.hero || 'N/A'}"
+• Victim narrative: "${debiasData.narratives?.victim || 'N/A'}"
+• Villain narrative: "${debiasData.narratives?.villain || 'N/A'}"
+• Random narrative: "${debiasData.narratives?.random || 'N/A'}"
+
+CRITICAL: ALL framings and ALL narratives must lead to ${verdict === 'stepOver' ? 'STEP OVER' : 'PICK UP'}.
+This proves the verdict is determined by entropy coordinates, NOT by how the story is told.
+` : ''}
+
+The entropy vector has mathematically determined this is ${verdict === 'stepOver' ? 'STEP OVER' : 'PICK UP'}.
+Your role is to PROVE why ALL framings inevitably lead to ${verdict}.
+${debiasData ? `
+You MUST show that:
+1. The loss frame leads to ${verdict}
+2. The gain frame ALSO leads to ${verdict}
+3. The hero story leads to ${verdict}
+4. The victim story ALSO leads to ${verdict}
+5. Even the random interpretation leads to ${verdict}
+
+This demonstrates the verdict is frame-independent and narrative-independent.` : ''}
 
 Provide exactly 5 perspectives that support and explain this verdict:
 1. Buddhist - Through attachment, suffering, and mindfulness
@@ -45,15 +110,21 @@ Provide exactly 5 perspectives that support and explain this verdict:
 5. Evolutionary - Through adaptive behavior and survival
 
 Each perspective should:
-- Be specific to the user's situation
+- Use ONLY the clean facts, not emotional interpretations
+- Show why ALL framings lead to ${verdict}
 - Reference the detected ${pattern} pattern
-- Support the ${verdict} verdict
 - Be 2-3 sentences maximum
-- Sound wise and insightful`;
+- Prove frame independence`;
 
     const userPrompt = `Decision: "${query}"
 
-Based on the entropy analysis showing ${pattern} pattern, explain why this is clearly a ${verdict === 'stepOver' ? 'STEP OVER (avoid/release)' : 'PICK UP (engage/act)'} situation.
+The entropy coordinates [${vector.join(', ')}] reveal ${pattern} pattern.
+${debiasData ? `
+Regardless of framing (loss/gain/neutral) or narrative (hero/victim/villain/random),
+ALL interpretations lead to the same conclusion: ${verdict === 'stepOver' ? 'STEP OVER' : 'PICK UP'}.
+
+Prove this frame independence by showing how each perspective reaches ${verdict} regardless of how the story is told.` : `
+Explain why this is clearly a ${verdict === 'stepOver' ? 'STEP OVER (avoid/release)' : 'PICK UP (engage/act)'} situation.`}
 
 Return a JSON object with exactly these keys:
 {

@@ -9,7 +9,7 @@ interface DimensionAssessmentProps {
   stepNumber: number;
   totalSteps: number;
   query: string;
-  onComplete: (value: number, probeAnswer: string) => void;
+  onComplete: (value: number, probeAnswer: string, validationScore?: number) => void;
   onBack?: () => void;
 }
 
@@ -24,15 +24,63 @@ export function DimensionAssessment({
   const [selectedValue, setSelectedValue] = useState<number | null>(null);
   const [showProbe, setShowProbe] = useState(false);
   const [probeAnswer, setProbeAnswer] = useState('');
+  const [validating, setValidating] = useState(false);
+  const [validationScore, setValidationScore] = useState<number | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleOptionSelect = (value: number) => {
     setSelectedValue(value);
     setShowProbe(true);
   };
 
-  const handleProbeSubmit = () => {
+  const handleProbeSubmit = async () => {
     if (selectedValue !== null && probeAnswer) {
-      onComplete(selectedValue, probeAnswer);
+      setValidating(true);
+
+      try {
+        // Get the selected option label for validation
+        const selectedOption = dimension.options.find(o => o.value === selectedValue);
+        const userChoice = selectedOption?.label || '';
+
+        // Call validation API with query for session management
+        const response = await fetch('/api/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            dimension: dimension.id,
+            userChoice,
+            validationText: probeAnswer,
+            query // Include query for session context
+          })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+
+          if (data.validationScore === null) {
+            // Validation service failed - proceed without validation
+            setValidationError(data.error || 'Validation service unavailable');
+            setValidationScore(null);
+            // Use -1 to indicate unvalidated (not 0.5 which implies neutral)
+            onComplete(selectedValue, probeAnswer, -1);
+          } else {
+            setValidationScore(data.validationScore);
+            setValidationError(null);
+            onComplete(selectedValue, probeAnswer, data.validationScore);
+          }
+        } else {
+          // HTTP error - proceed without validation
+          setValidationError('Validation service error');
+          onComplete(selectedValue, probeAnswer, -1);
+        }
+      } catch (error) {
+        console.error('Validation error:', error);
+        // Network error - proceed without validation
+        setValidationError('Network error during validation');
+        onComplete(selectedValue, probeAnswer, -1);
+      } finally {
+        setValidating(false);
+      }
     }
   };
 
@@ -136,17 +184,33 @@ export function DimensionAssessment({
 
             <motion.button
               onClick={handleProbeSubmit}
-              disabled={!probeAnswer}
+              disabled={!probeAnswer || validating}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className={`w-full py-4 rounded-xl font-semibold transition-all ${
-                probeAnswer
+                probeAnswer && !validating
                   ? 'bg-gradient-to-r from-stepover-accent to-stepover-info text-black'
                   : 'bg-gray-800 text-gray-500 cursor-not-allowed'
               }`}
             >
-              Continue to Next Dimension
+              {validating ? 'Validating Response...' : 'Continue to Next Dimension'}
             </motion.button>
+
+            {(validationScore !== null || validationError) && (
+              <div className="mt-4 p-3 bg-stepover-dark border border-gray-700 rounded-lg">
+                {validationError ? (
+                  <p className="text-sm text-yellow-400">
+                    ⚠ Validation unavailable - proceeding without AI verification
+                  </p>
+                ) : validationScore !== null && (
+                  <p className="text-sm text-gray-400">
+                    Validation Score: {(validationScore * 100).toFixed(0)}%
+                    {validationScore < 0.3 && ' - Contradiction detected'}
+                    {validationScore > 0.7 && ' - Strong confirmation'}
+                  </p>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
 

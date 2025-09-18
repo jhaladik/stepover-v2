@@ -27,7 +27,7 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8">
+    <div className="flex flex-col items-center justify-center p-8 min-h-[calc(100vh-5rem)]">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -85,11 +85,6 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
           </div>
         </div>
 
-        <div className="mt-16 text-center">
-          <p className="text-xs text-gray-600">
-            Based on research from Kahneman, Tversky, Taleb, March, Cialdini, and Simon
-          </p>
-        </div>
       </motion.div>
     </div>
   );

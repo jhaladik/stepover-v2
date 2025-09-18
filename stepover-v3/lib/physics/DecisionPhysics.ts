@@ -8,13 +8,15 @@ export type EntropyVector = [number, number, number, number, number, number, num
 export type Verdict = 'stepOver' | 'pickUp';
 
 export type Pattern =
-  | 'rumination'
-  | 'identity_crisis'
-  | 'opportunity'
-  | 'threat'
-  | 'experiment'
-  | 'social_pressure'
-  | 'complex';
+  | 'analysis_paralysis'  // High cognitive load + high uncertainty
+  | 'sunk_cost_trap'      // High loss aversion + past time investment
+  | 'fomo'                // High options + time pressure
+  | 'status_quo_bias'     // Low all dimensions - inertia
+  | 'social_proof'        // High social influence
+  | 'identity_threat'     // High identity + loss aversion
+  | 'opportunity_cost'    // High options + moderate uncertainty
+  | 'risk_aversion'       // High loss + high uncertainty
+  | 'complex';            // Mixed signals
 
 export interface DecisionResult {
   verdict: Verdict;
@@ -72,29 +74,36 @@ export class DecisionPhysics {
   }
 
   /**
-   * Identify the primary pattern in the decision
+   * Identify the primary pattern in the decision based on behavioral economics
    */
   getPattern(vector: EntropyVector): Pattern {
     const [loss, uncertain, time, options, identity, social, cognitive] = vector;
 
-    const patterns: Record<Pattern, boolean> = {
-      'rumination': cognitive > 0.7,
-      'identity_crisis': identity > 0.7,
-      'opportunity': options < 0.3 && uncertain < 0.3,
-      'threat': loss > 0.7 && time > 0.7,
-      'experiment': loss < 0.3 && time < 0.3,
-      'social_pressure': social > 0.7 && identity > 0.5,
-      'complex': false  // Default if no pattern matches
+    // Calculate pattern scores based on research
+    const patternScores: Record<Pattern, number> = {
+      'analysis_paralysis': (cognitive * 0.5 + uncertain * 0.3 + options * 0.2),
+      'sunk_cost_trap': (loss * 0.4 + time * 0.4 + cognitive * 0.2),
+      'fomo': (options * 0.4 + time * 0.3 + social * 0.3),
+      'status_quo_bias': (1 - Math.max(loss, uncertain, time, options, identity, social, cognitive)),
+      'social_proof': (social * 0.6 + identity * 0.2 + uncertain * 0.2),
+      'identity_threat': (identity * 0.5 + loss * 0.3 + social * 0.2),
+      'opportunity_cost': (options * 0.5 + uncertain * 0.3 + cognitive * 0.2),
+      'risk_aversion': (loss * 0.5 + uncertain * 0.5),
+      'complex': 0.5  // Base score for mixed patterns
     };
 
-    // Return the first matching pattern
-    for (const [pattern, matches] of Object.entries(patterns)) {
-      if (matches) {
-        return pattern as Pattern;
+    // Find the dominant pattern
+    let maxScore = 0;
+    let dominantPattern: Pattern = 'complex';
+
+    for (const [pattern, score] of Object.entries(patternScores)) {
+      if (score > maxScore && score > 0.6) {  // Threshold for pattern detection
+        maxScore = score;
+        dominantPattern = pattern as Pattern;
       }
     }
 
-    return 'complex';
+    return dominantPattern;
   }
 
   /**
@@ -143,29 +152,37 @@ export class DecisionPhysics {
    */
   getPatternAdvice(pattern: Pattern, verdict: Verdict): string {
     const advice: Record<Pattern, Record<Verdict, string>> = {
-      rumination: {
-        stepOver: "You're overthinking. The answer won't come from more analysis.",
-        pickUp: "Your mind is processing something important. Give it the attention it needs."
+      analysis_paralysis: {
+        stepOver: "Perfect information doesn't exist. Your overthinking is the decision.",
+        pickUp: "Set a deadline. More analysis won't improve the outcome."
       },
-      identity_crisis: {
-        stepOver: "This violates who you are. Honor your authentic self.",
-        pickUp: "This challenges your identity in a necessary way. Growth requires discomfort."
+      sunk_cost_trap: {
+        stepOver: "Past investments are gone. Don't throw good money after bad.",
+        pickUp: "Sometimes persistence pays off. Is the original thesis still valid?"
       },
-      opportunity: {
-        stepOver: "Not every open door needs to be walked through.",
-        pickUp: "Clear opportunities with low uncertainty deserve action."
+      fomo: {
+        stepOver: "Missing out is inevitable. Focus on what you're choosing, not losing.",
+        pickUp: "Time-sensitive opportunities require quick action. Trust your instincts."
       },
-      threat: {
-        stepOver: "Not all threats require response. Some dissipate on their own.",
-        pickUp: "High-stakes permanent consequences demand your full attention."
+      status_quo_bias: {
+        stepOver: "Inaction is a choice. Is comfort worth stagnation?",
+        pickUp: "If it's not broken, maybe it doesn't need fixing."
       },
-      experiment: {
-        stepOver: "Low-stakes experiments can be distractions from what matters.",
-        pickUp: "Low-risk experiments are how we learn. Try it."
+      social_proof: {
+        stepOver: "The crowd isn't always wise. What do YOU think?",
+        pickUp: "Social validation matters for social outcomes. Consider the context."
       },
-      social_pressure: {
-        stepOver: "Others' opinions are clouding your judgment. Find your own truth.",
-        pickUp: "Social consequences are real consequences. Consider them carefully."
+      identity_threat: {
+        stepOver: "This threatens who you think you are. That might be necessary.",
+        pickUp: "Honor your core values. Authenticity has long-term rewards."
+      },
+      opportunity_cost: {
+        stepOver: "Every yes means multiple no's. Choose deliberately.",
+        pickUp: "The best option is clear. Don't let perfect be the enemy of good."
+      },
+      risk_aversion: {
+        stepOver: "Fear of loss is twice as powerful as hope for gain. Adjust accordingly.",
+        pickUp: "Some risks are worth taking. Is this one of them?"
       },
       complex: {
         stepOver: "Complexity often masks simpler truths. What's the core issue?",
